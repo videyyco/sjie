@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Monitoring Penonton Video</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.dashboard-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.dashboard-header {
+  background: linear-gradient(to right, #2c3e50, #4a6491);
+  color: white;
+  padding: 25px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header-left h1 {
+  font-size: 28px;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-left p {
+  color: #bdc3c7;
+  font-size: 14px;
+}
+
+.header-right {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px 25px;
+  border-radius: 12px;
+  text-align: center;
+  min-width: 120px;
+}
+
+.stat-number {
+  font-size: 32px;
+  font-weight: bold;
+  color: #00d2d3;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #bdc3c7;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.dashboard-content {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 25px;
+  padding: 30px;
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.content-section {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  border: 1px solid #eee;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.section-title h2 {
+  color: #2c3e50;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background: linear-gradient(to right, #3498db, #2c3e50);
+  color: white;
+}
+
+th {
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+tbody tr {
+  border-bottom: 1px solid #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+tbody tr:hover {
+  background: #f8f9fa;
+  transform: translateY(-2px);
+}
+
+td {
+  padding: 15px;
+  color: #34495e;
+}
+
+.status-badge {
+  padding: 6px 15px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-active {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-expired {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-watching {
+  background: #d1ecf1;
+  color: #0c5460;
+}
+
+.status-clicking {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.ip-cell {
+  font-family: monospace;
+  background: #f8f9fa;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.progress-bar {
+  height: 10px;
+  background: #ecf0f1;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, #00b09b, #96c93d);
+  border-radius: 5px;
+  transition: width 0.5s ease;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.sidebar-widget {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  border: 1px solid #eee;
+}
+
+.chart-container {
+  height: 250px;
+  margin-top: 20px;
+}
+
+.real-time-update {
+  background: #2c3e50;
+  color: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+
+.pulse-dot {
+  width: 12px;
+  height: 12px;
+  background: #00d2d3;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: linear-gradient(to right, #3498db, #2980b9);
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+}
+
+.btn-danger {
+  background: linear-gradient(to right, #e74c3c, #c0392b);
+  color: white;
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 14px 20px 14px 45px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.search-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7f8c8d;
+}
+
+.filter-options {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 8px 16px;
+  background: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.3s ease;
+}
+
+.filter-btn.active {
+  background: #3498db;
+  color: white;
+  border-color: #3498db;
+}
+
+.live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #00d2d3;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.time-ago {
+  font-size: 12px;
+  color: #7f8c8d;
+  margin-left: 10px;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-header {
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+  }
+  
+  .header-right {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .stat-card {
+    min-width: 100px;
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
+</style>
+</head>
+<body>
+
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-left">
+      <h1>📊 Dashboard Monitoring Penonton</h1>
+      <p>Real-time tracking pengguna yang menonton video</p>
+    </div>
+    <div class="header-right">
+      <div class="stat-card">
+        <div class="stat-number" id="totalViews">0</div>
+        <div class="stat-label">Total Views</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="activeNow">0</div>
+        <div class="stat-label">Sedang Nonton</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="completed">0</div>
+        <div class="stat-label">Selesai Klik</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="dashboard-content">
+    <!-- Left Column -->
+    <div class="main-content">
+      <!-- Filter & Search -->
+      <div class="content-section">
+        <div class="section-title">
+          <h2>🔍 Pencarian & Filter</h2>
+          <div class="live-indicator">
+            <span class="pulse-dot"></span>
+            LIVE DATA
+          </div>
+        </div>
+        
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cari berdasarkan IP atau status...">
+        </div>
+        
+        <div class="filter-options">
+          <button class="filter-btn active" data-filter="all">Semua</button>
+          <button class="filter-btn" data-filter="active">Sedang Nonton</button>
+          <button class="filter-btn" data-filter="clicking">Sedang Klik</button>
+          <button class="filter-btn" data-filter="completed">Selesai</button>
+          <button class="filter-btn" data-filter="expired">Kedaluwarsa</button>
+        </div>
+      </div>
+
+      <!-- User Table -->
+      <div class="content-section">
+        <div class="section-title">
+          <h2>👥 Data Pengguna</h2>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="exportData()">
+              📥 Export Data
+            </button>
+            <button class="btn btn-danger" onclick="clearAllData()">
+              🗑️ Clear All
+            </button>
+          </div>
+        </div>
+        
+        <div class="table-container">
+          <table id="userTable">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>IP Address</th>
+                <th>Status</th>
+                <th>Progress Klik</th>
+                <th>Waktu Mulai</th>
+                <th>Sisa Waktu</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <!-- Data akan diisi oleh JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="sidebar">
+      <!-- Statistics Widget -->
+      <div class="sidebar-widget">
+        <div class="section-title">
+          <h2>📈 Statistik</h2>
+        </div>
+        <div class="chart-container" id="chartContainer">
+          <canvas id="statsChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Real-time Updates -->
+      <div class="sidebar-widget">
+        <div class="section-title">
+          <h2>🔄 Aktivitas Terbaru</h2>
+        </div>
+        <div id="activityLog">
+          <!-- Aktivitas akan muncul di sini -->
+        </div>
+        <div class="real-time-update">
+          <span class="pulse-dot"></span>
+          Sistem monitoring aktif
+        </div>
+      </div>
+
+      <!-- System Info -->
+      <div class="sidebar-widget">
+        <div class="section-title">
+          <h2>⚙️ Sistem Info</h2>
+        </div>
+        <div id="systemInfo">
+          <p><strong>Batas Waktu:</strong> 1 jam per sesi</p>
+          <p><strong>Total Link:</strong> 11 link (Shopee + 10 Monetag)</p>
+          <p><strong>Update:</strong> Real-time setiap 10 detik</p>
+          <p><strong>Penyimpanan:</strong> LocalStorage Browser</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Simulasi database di localStorage
+class ViewerMonitor {
+  constructor() {
+    this.STORAGE_KEY = 'videoViewersData';
+    this.ACTIVITY_KEY = 'activityLogs';
+    this.init();
+  }
+
+  init() {
+    if (!localStorage.getItem(this.STORAGE_KEY)) {
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify([]));
+    }
+    if (!localStorage.getItem(this.ACTIVITY_KEY)) {
+      localStorage.setItem(this.ACTIVITY_KEY, JSON.stringify([]));
+    }
+    this.loadSampleData();
+  }
+
+  loadSampleData() {
+    const data = this.getViewers();
+    if (data.length === 0) {
+      // Tambah sample data untuk demo
+      const sampleIPs = [
+        '192.168.1.101',
+        '10.0.0.15',
+        '172.16.254.1',
+        '203.0.113.5',
+        '198.51.100.23'
+      ];
+
+      const statuses = ['active', 'clicking', 'completed', 'expired'];
+      
+      sampleIPs.forEach((ip, index) => {
+        const status = statuses[index % statuses.length];
+        const progress = Math.floor(Math.random() * 12);
+        const startTime = Date.now() - (Math.random() * 3600000);
+        
+        this.addViewer({
+          ip,
+          status,
+          progress,
+          startTime,
+          clicks: progress,
+          lastActivity: Date.now()
+        });
+      });
+    }
+  }
+
+  getViewers() {
+    return JSON.parse(localStorage.getItem(this.STORAGE_KEY)) || [];
+  }
+
+  addViewer(viewer) {
+    const viewers = this.getViewers();
+    const existingIndex = viewers.findIndex(v => v.ip === viewer.ip);
+    
+    if (existingIndex > -1) {
+      viewers[existingIndex] = { ...viewers[existingIndex], ...viewer, lastActivity: Date.now() };
+    } else {
+      viewers.push({
+        ...viewer,
+        id: Date.now(),
+        joinTime: Date.now(),
+        lastActivity: Date.now()
+      });
+    }
+    
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(viewers));
+    this.logActivity(`${viewer.ip} - ${viewer.status === 'active' ? 'Mulai menonton' : 'Update status ke ' + viewer.status}`);
+    this.updateDashboard();
+  }
+
+  removeViewer(ip) {
+    const viewers = this.getViewers();
+    const filtered = viewers.filter(v => v.ip !== ip);
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(filtered));
+    this.logActivity(`${ip} - Dihapus dari monitoring`);
+    this.updateDashboard();
+  }
+
+  logActivity(message) {
+    const logs = JSON.parse(localStorage.getItem(this.ACTIVITY_KEY)) || [];
+    logs.unshift({
+      time: Date.now(),
+      message,
+      type: 'info'
+    });
+    
+    // Simpan hanya 50 aktivitas terbaru
+    if (logs.length > 50) logs.pop();
+    
+    localStorage.setItem(this.ACTIVITY_KEY, JSON.stringify(logs));
+    this.updateActivityLog();
+  }
+
+  getActivities() {
+    return JSON.parse(localStorage.getItem(this.ACTIVITY_KEY)) || [];
+  }
+
+  updateViewerStatus(ip, status, progress) {
+    const viewers = this.getViewers();
+    const viewerIndex = viewers.findIndex(v => v.ip === ip);
+    
+    if (viewerIndex > -1) {
+      viewers[viewerIndex].status = status;
+      viewers[viewerIndex].progress = progress || viewers[viewerIndex].progress;
+      viewers[viewerIndex].lastActivity = Date.now();
+      
+      if (status === 'completed') {
+        viewers[viewerIndex].completedTime = Date.now();
+      }
+      
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(viewers));
+      this.updateDashboard();
+    }
+  }
+
+  getStats() {
+    const viewers = this.getViewers();
+    const now = Date.now();
+    const oneHour = 3600000;
+    
+    const active = viewers.filter(v => v.status === 'active').length;
+    const clicking = viewers.filter(v => v.status === 'clicking').length;
+    const completed = viewers.filter(v => v.status === 'completed').length;
+    const expired = viewers.filter(v => v.status === 'expired' || (now - v.lastActivity) > oneHour).length;
+    
+    return {
+      total: viewers.length,
+      active,
+      clicking,
+      completed,
+      expired,
+      completionRate: viewers.length > 0 ? (completed / viewers.length * 100).toFixed(1) : 0
+    };
+  }
+
+  // Simulasi data real-time (untuk demo)
+  simulateRandomActivity() {
+    const viewers = this.getViewers();
+    if (viewers.length > 0) {
+      const randomViewer = viewers[Math.floor(Math.random() * viewers.length)];
+      const actions = [
+        { status: 'clicking', progress: Math.min(11, randomViewer.progress + 1) },
+        { status: 'active', progress: randomViewer.progress },
+        { status: 'completed', progress: 11 }
+      ];
+      
+      const action = actions[Math.floor(Math.random() * actions.length)];
+      this.updateViewerStatus(randomViewer.ip, action.status, action.progress);
+    }
+  }
+}
+
+// Inisialisasi monitor
+const monitor = new ViewerMonitor();
+
+// Chart.js instance
+let statsChart = null;
+
+// Initialize dashboard
+function initDashboard() {
+  updateDashboard();
+  updateActivityLog();
+  initChart();
+  
+  // Auto refresh setiap 10 detik
+  setInterval(() => {
+    monitor.simulateRandomActivity();
+    updateDashboard();
+  }, 10000);
+  
+  // Setup filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      updateDashboard(this.dataset.filter);
+    });
+  });
+  
+  // Setup search
+  document.getElementById('searchInput').addEventListener('input', function(e) {
+    updateDashboard(null, e.target.value);
+  });
+}
+
+// Update dashboard dengan data terkini
+function updateDashboard(filter = 'all', search = '') {
+  const viewers = monitor.getViewers();
+  const stats = monitor.getStats();
+  const now = Date.now();
+  
+  // Update stat cards
+  document.getElementById('totalViews').textContent = stats.total;
+  document.getElementById('activeNow').textContent = stats.active;
+  document.getElementById('completed').textContent = stats.completed;
+  
+  // Filter data
+  let filteredViewers = viewers;
+  
+  if (filter !== 'all') {
+    filteredViewers = viewers.filter(v => v.status === filter);
+  }
+  
+  if (search) {
+    const searchLower = search.toLowerCase();
+    filteredViewers = filteredViewers.filter(v => 
+      v.ip.toLowerCase().includes(searchLower) || 
+      v.status.toLowerCase().includes(searchLower)
+    );
+  }
+  
+  // Update table
+  const tableBody = document.getElementById('tableBody');
+  tableBody.innerHTML = '';
+  
+  filteredViewers.forEach((viewer, index) => {
+    const row = document.createElement('tr');
+    row.className = 'fade-in';
+    
+    const timeSinceStart = Math.floor((now - viewer.startTime) / 60000);
+    const timeLeft = 60 - timeSinceStart;
+    const timeLeftText = timeLeft > 0 ? `${timeLeft} menit` : 'Expired';
+    
+    row.innerHTML = `
+      <td>${index + 1}</td>
+      <td><span class="ip-cell">${viewer.ip}</span></td>
+      <td><span class="status-badge status-${viewer.status}">${getStatusText(viewer.status)}</span></td>
+      <td>
+        <div>${viewer.progress || 0}/11 link</div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: ${((viewer.progress || 0) / 11 * 100)}%"></div>
+        </div>
+      </td>
+      <td>${formatTime(viewer.startTime)}</td>
+      <td><strong>${timeLeftText}</strong></td>
+      <td>
+        <button class="btn btn-primary" onclick="viewDetails('${viewer.ip}')" style="padding: 8px 12px; font-size: 12px;">
+          👁️ Detail
+        </button>
+        <button class="btn btn-danger" onclick="removeViewer('${viewer.ip}')" style="padding: 8px 12px; font-size: 12px;">
+          ❌ Hapus
+        </button>
+      </td>
+    `;
+    
+    tableBody.appendChild(row);
+  });
+  
+  // Update chart
+  updateChart(stats);
+}
+
+// Format status text
+function getStatusText(status) {
+  const statusMap = {
+    active: 'Sedang Nonton',
+    clicking: 'Sedang Klik',
+    completed: 'Selesai',
+    expired: 'Kedaluwarsa'
+  };
+  return statusMap[status] || status;
+}
+
+// Format waktu
+function formatTime(timestamp) {
+  const date = new Date(timestamp);
+  return date.toLocaleTimeString('id-ID', { 
+    hour: '2-digit', 
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
+
+// Update activity log
+function updateActivityLog() {
+  const activities = monitor.getActivities();
+  const container = document.getElementById('activityLog');
+  container.innerHTML = '';
+  
+  activities.slice(0, 8).forEach(activity => {
+    const div = document.createElement('div');
+    div.className = 'activity-item';
+    div.style.cssText = `
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #3498db;
+      font-size: 13px;
+    `;
+    
+    const timeAgo = Math.floor((Date.now() - activity.time) / 1000);
+    const minutesAgo = Math.floor(timeAgo / 60);
+    
+    div.innerHTML = `
+      <div style="display: flex; justify-content: space-between;">
+        <span>${activity.message}</span>
+        <span class="time-ago">${minutesAgo} menit lalu</span>
+      </div>
+    `;
+    
+    container.appendChild(div);
+  });
+}
+
+// Initialize chart
+function initChart() {
+  const ctx = document.getElementById('statsChart').getContext('2d');
+  statsChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Sedang Nonton', 'Sedang Klik', 'Selesai', 'Kedaluwarsa'],
+      datasets: [{
+        data: [0, 0, 0, 0],
+        backgroundColor: [
+          '#3498db',
+          '#f39c12',
+          '#2ecc71',
+          '#e74c3c'
+        ],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom'
+        }
+      }
+    }
+  });
+}
+
+// Update chart data
+function updateChart(stats) {
+  if (statsChart) {
+    statsChart.data.datasets[0].data = [
+      stats.active,
+      stats.clicking,
+      stats.completed,
+      stats.expired
+    ];
+    statsChart.update();
+  }
+}
+
+// Export data
+function exportData() {
+  const viewers = monitor.getViewers();
+  const csv = [
+    ['IP Address', 'Status', 'Progress', 'Waktu Mulai', 'Terakhir Aktif', 'Selesai Klik'],
+    ...viewers.map(v => [
+      v.ip,
+      getStatusText(v.status),
+      `${v.progress || 0}/11`,
+      new Date(v.startTime).toLocaleString(),
+      new Date(v.lastActivity).toLocaleString(),
+      v.completedTime ? new Date(v.completedTime).toLocaleString() : '-'
+    ])
+  ].map(row => row.join(',')).join('\n');
+  
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `video-viewers-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  
+  monitor.logActivity('Data diexport ke CSV');
+}
+
+// Clear all data
+function clearAllData() {
+  if (confirm('Apakah Anda yakin ingin menghapus semua data?')) {
+    localStorage.removeItem('videoViewersData');
+    localStorage.removeItem('activityLogs');
+    monitor.loadSampleData();
+    monitor.logActivity('Semua data dihapus');
+    updateDashboard();
+  }
+}
+
+// View details
+function viewDetails(ip) {
+  const viewers = monitor.getViewers();
+  const viewer = viewers.find(v => v.ip === ip);
+  
+  if (viewer) {
+    alert(`Detail Pengguna:
+IP: ${viewer.ip}
+Status: ${getStatusText(viewer.status)}
+Progress: ${viewer.progress || 0}/11 link
+Waktu Mulai: ${new Date(viewer.startTime).toLocaleString()}
+Terakhir Aktif: ${new Date(viewer.lastActivity).toLocaleString()}
+${viewer.completedTime ? `Selesai Klik: ${new Date(viewer.completedTime).toLocaleString()}` : ''}`);
+  }
+}
+
+// Remove viewer
+function removeViewer(ip) {
+  if (confirm(`Hapus pengguna dengan IP ${ip}?`)) {
+    monitor.removeViewer(ip);
+  }
+}
+
+// Manual add viewer untuk testing
+function addTestViewer() {
+  const ip = `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+  const statuses = ['active', 'clicking', 'completed'];
+  const status = statuses[Math.floor(Math.random() * statuses.length)];
+  
+  monitor.addViewer({
+    ip,
+    status,
+    progress: Math.floor(Math.random() * 12),
+    startTime: Date.now() - Math.random() * 3600000
+  });
+}
+
+// Auto-add test viewer setiap 30 detik (untuk demo)
+setInterval(() => {
+  if (Math.random() > 0.7) { // 30% chance
+    addTestViewer();
+  }
+}, 30000);
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', initDashboard);
+</script>
+</body>
+</html>
